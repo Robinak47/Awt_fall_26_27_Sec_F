@@ -17,6 +17,8 @@ import {
   FileTypeValidator,
   UploadedFiles,
   Res,
+  Delete,
+  Put,
 } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dtos/create-user.dto.js';
@@ -26,20 +28,20 @@ import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { promises as fs } from 'fs';
 import type { Response } from 'express';
+import { Users } from './entities/users.entity.js';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  getAllUsers() {
-    return `All Users List:`;
+  async getAllUsers(): Promise<Users[]> {
+    return this.usersService.getAllUsers();
   }
 
   @Get('getUser/:id')
-  getUserById(@Param() params: GetParamDto) {
-    console.log(typeof params.id);
-    return params;
+  async getUserById(@Param('id') id: string): Promise<Users | string> {
+    return await this.usersService.getUserById(id);
   }
 
   @Get('getUserByName')
@@ -53,22 +55,34 @@ export class UsersController {
   }
 
   @Post('create-user')
-  createUser(@Body() user: CreateUserDto) {
-    console.log(user.id);
-    console.log(user.name);
-    console.log(user.age);
-    console.log(user.address);
-    console.log(user.email);
-    console.log(user.gender);
-    console.log(user.isBangladeshi);
-    console.log(user.password);
-    return user;
+  async createUser(@Body() user: CreateUserDto): Promise<Users> {
+    return await this.usersService.createUser(user);
   }
 
-  @Patch('update-user/:id')
-  updateUserPartially(@Body() user: UpdateUserDto) {
-    console.log(user);
-    return user;
+  @Delete('deleteUser/:id')
+  async deleteUserById(@Param('id') id: string) {
+    return this.usersService.deleteUserById(id);
+  }
+
+  @Delete('deleteUser/soft/:id')
+  async deleteUserByIdSoft(@Param('id') id: string) {
+    return this.usersService.deleteUserByIdSoft(id);
+  }
+
+  @Put('replaceUser/:id')
+  async replaceUser(
+    @Body() user: UpdateUserDto,
+    @Param('id') id: string,
+  ): Promise<string> {
+    return this.usersService.replaceUser(id, user);
+  }
+
+  @Patch('updateUser/:id')
+  async updateUserPartially(
+    @Body() user: UpdateUserDto,
+    @Param('id') id: string,
+  ): Promise<string> {
+    return await this.usersService.updateUser(id, user);
   }
 
   @Post('upload-profile-pic')

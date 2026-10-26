@@ -22,6 +22,7 @@ export class CreateUserDto {
   id: string;
   @IsString()
   @IsNotEmpty()
+  @MinLength(5)
   @MaxLength(30)
   name: string;
 
