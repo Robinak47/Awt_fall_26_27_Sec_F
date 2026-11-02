@@ -3,9 +3,14 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  OneToMany,
+  OneToOne,
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Passports } from '../../passports/entities/passports.entity.js';
+import type { Relation } from 'typeorm';
+import { Cars } from '../../cars/entities/car.entity.js';
 
 @Entity('users')
 export class Users {
@@ -52,9 +57,18 @@ export class Users {
   @Column({
     name: 'pass',
     type: 'varchar',
-    length: 20,
+    length: 1000,
   })
   password: string;
+
+  @Column()
+  role: string;
+
+  @OneToOne(() => Passports, (passport) => passport.user)
+  passport: Relation<Passports>;
+
+  @OneToMany(() => Cars, (cars) => cars.user)
+  cars: Relation<Cars>[];
 
   @UpdateDateColumn()
   updateDate: Date;

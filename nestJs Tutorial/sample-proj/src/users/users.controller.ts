@@ -19,6 +19,7 @@ import {
   Res,
   Delete,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dtos/create-user.dto.js';
@@ -29,12 +30,14 @@ import { diskStorage } from 'multer';
 import { promises as fs } from 'fs';
 import type { Response } from 'express';
 import { Users } from './entities/users.entity.js';
+import { JwtGuard } from '../auth/jwtGuard.guard.js';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
+  @UseGuards(JwtGuard)
   async getAllUsers(): Promise<Users[]> {
     return this.usersService.getAllUsers();
   }
