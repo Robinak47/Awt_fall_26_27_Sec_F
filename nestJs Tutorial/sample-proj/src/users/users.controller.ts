@@ -31,13 +31,16 @@ import { promises as fs } from 'fs';
 import type { Response } from 'express';
 import { Users } from './entities/users.entity.js';
 import { JwtGuard } from '../auth/jwtGuard.guard.js';
+import { RolesGuard } from '../auth/roles/roles/roles.guard.js';
+import { Roles } from '../auth/roles/roles/roles.decorator.js';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  @UseGuards(JwtGuard)
+  @UseGuards(JwtGuard, RolesGuard)
+  @Roles('faculty', 'admin')
   async getAllUsers(): Promise<Users[]> {
     return this.usersService.getAllUsers();
   }
